@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>理財計算：投資回報及現在值 | Financial Mathematics Quiz</title>
+  
+  <!-- KaTeX CSS and JS CDN for perfect mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --info-bg: #e0f2fe;
+      --info-text: #0369a1;
+      --warning-bg: #fef9c3;
+      --warning-text: #a16207;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: var(--slate-800);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--slate-600);
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+
+    /* First-Page Selectors */
+    .setup-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 400px;
+      margin: 0 auto 32px auto;
+    }
+
+    .setup-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .setup-control label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .setup-control select {
+      padding: 10px 14px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-200);
+      background-color: white;
+      color: var(--slate-800);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .setup-control select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      outline: none;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: var(--success-hover);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Screens layout */
+    #start-screen {
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    #quiz-screen {
+      display: none;
+    }
+
+    /* Header info bar */
+    .quiz-info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--slate-100);
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #timer-display {
+      color: var(--danger);
+    }
+
+    /* Score banner */
+    #score-banner {
+      display: none;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-weight: 700;
+      text-align: center;
+      font-size: 1.15rem;
+      border: 1.5px solid transparent;
+    }
+
+    /* Question Cards */
+    .question-card {
+      background: white;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card:hover {
+      border-color: var(--slate-300);
+    }
+
+    .question-number {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 16px;
+      color: var(--slate-800);
+    }
+
+    /* Math Tables styling */
+    .math-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+
+    .math-table th, .math-table td {
+      border: 1px solid var(--slate-200);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .math-table th {
+      background-color: var(--slate-100);
+      font-weight: 600;
+    }
+
+    /* Structural Scenarios styling */
+    .scenario-header {
+      background-color: var(--slate-50);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+      font-size: 0.975rem;
+    }
+
+    .sub-part {
+      border-top: 1px dashed var(--slate-200);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    .sub-part-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--slate-700);
+      margin-bottom: 8px;
+    }
+
+    /* Input controls */
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .answer-input {
+      padding: 8px 12px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--slate-200);
+      width: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .answer-select {
+      padding: 8px 12px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--slate-200);
+      background-color: white;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .answer-select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background-color: white;
+      color: var(--primary);
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-submit:disabled {
+      border-color: var(--slate-200);
+      color: var(--slate-200);
+      cursor: not-allowed;
+    }
+
+    /* Feedbacks styling */
+    .feedback {
+      display: none;
+      font-size: 0.925rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      width: fit-content;
+    }
+
+    .correct {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      display: block;
+    }
+
+    .incorrect {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      display: block;
+    }
+
+    /* Steps box styling */
+    .steps-box {
+      display: none;
+      background-color: var(--slate-50);
+      border-left: 3.5px solid #cbd5e1;
+      padding: 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.9rem;
+      color: var(--slate-700);
+      margin-top: 12px;
+    }
+
+    .steps-title {
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 6px;
+    }
+
+    /* Footer Controls */
+    .footer-actions {
+      text-align: center;
+      margin-top: 32px;
+    }
+
+    #finish-btn {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .container {
+        margin: 10px auto;
+        padding: 10px;
+      }
+      .card {
+        padding: 20px 16px;
+      }
+      .quiz-info-bar {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1 id="main-title">理財計算：投資回報及現在值</h1>
+    <div class="subtitle" id="main-subtitle">Arithmetic Return, Geometric Return & Present Value Quiz</div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <div class="setup-group">
+        <div class="setup-control">
+          <label for="lang-select">選擇語言 / Language</label>
+          <select id="lang-select" onchange="switchLanguage()">
+            <option value="zh" selected>繁體中文 (Traditional Chinese)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="setup-control">
+          <label for="mode-select" id="mode-label">選擇模式 / Mode</label>
+          <select id="mode-select">
+            <option value="quiz" selected id="opt-quiz">測驗模式 (Quiz Mode)</option>
+            <option value="exercise" id="opt-exercise">練習模式 (Exercise Mode)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-success" id="start-btn" onclick="startQuiz()">開始挑戰 🚀 / Start Quiz</button>
+      <div style="margin-top: 20px; font-weight: 600; color: var(--slate-600);" id="display-topic">
+        Topic: Arithmetic & Geometric Return, Present Value
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen">
+      <div class="quiz-info-bar">
+        <div class="info-item">
+          <span id="label-progress">作答進度：</span> <span id="progress-text">0 / 23</span>
+        </div>
+        <div class="info-item">
+          <span id="label-timer">時間：</span> <span id="timer-display">0s</span>
+        </div>
+      </div>
+
+      <!-- Grade Bracket Banner (Initially Hidden) -->
+      <div id="score-banner"></div>
+
+      <!-- QUESTION CONTAINER -->
+      <div id="question-list">
+        
+        <!-- Q1 -->
+        <div class="question-card" id="card-q1">
+          <div class="question-number">Question 1</div>
+          <div class="question-text" id="q1-text">
+            某藍籌股票在 2021 年至 2024 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q1-table-head">
+                <th>年份</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q1-table-body">
+                <td>股價 (元)</td>
+                <td>50</td>
+                <td>60</td>
+                <td>54</td>
+                <td>64.8</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q1-subtext">
+            求該股票在該 3 年間的<strong>每年算術平均回報率</strong>（%）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans1" placeholder="e.g. 15.25">
+            <span class="unit-text">%</span>
+            <button class="btn-submit" id="btn1" onclick="submitIndividual('1', 'ans1', 'feedback1', 'steps1', 'btn1')">提交</button>
+          </div>
+          <div class="feedback" id="feedback1"></div>
+          <div class="steps-box" id="steps1">
+            <div class="steps-title" id="steps1-title">✍️ 步驟與解答：</div>
+            <div id="steps1-body">
+              1. 2021-2022 年回報率：$$\frac{60 - 50}{50} \times 100\% = 20\%$$
+              2. 2022-2023 年回報率：$$\frac{54 - 60}{60} \times 100\% = -10\%$$
+              3. 2023-2024 年回報率：$$\frac{64.8 - 54}{54} \times 100\% = 20\%$$
+              4. 每年算術平均回報率 $= \frac{20 + (-10) + 20}{3} = 10\%$。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="question-card" id="card-q2">
+          <div class="question-number">Question 2</div>
+          <div class="question-text" id="q2-text">
+            盈豐基金在 2020 年至 2024 年的年終每單位價格如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q2-table-head">
+                <th>年份</th>
+                <th>2020</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q2-table-body">
+                <td>價格 (元)</td>
+                <td>100</td>
+                <td>125</td>
+                <td>100</td>
+                <td>110</td>
+                <td>132</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q2-subtext">
+            求該基金在該 4 年間的<strong>每年算術平均回報率</strong>（%）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans2" placeholder="e.g. 15.25">
+            <span class="unit-text">%</span>
+            <button class="btn-submit" id="btn2" onclick="submitIndividual('2', 'ans2', 'feedback2', 'steps2', 'btn2')">提交</button>
+          </div>
+          <div class="feedback" id="feedback2"></div>
+          <div class="steps-box" id="steps2">
+            <div class="steps-title" id="steps2-title">✍️ 步驟與解答：</div>
+            <div id="steps2-body">
+              1. 各年回報率：
+              - 2020-21年：$$\frac{125-100}{100} = 25\%$$
+              - 2021-22年：$$\frac{100-125}{125} = -20\%$$
+              - 2022-23年：$$\frac{110-100}{100} = 10\%$$
+              - 2023-24年：$$\frac{132-110}{110} = 20\%$$
+              2. 每年算術平均回報率 $= \frac{25 - 20 + 10 + 20}{4} = 8.75\%$。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="question-card" id="card-q3">
+          <div class="question-number">Question 3</div>
+          <div class="question-text" id="q3-text">
+            嘉華科技股票在 2021 年至 2024 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q3-table-head">
+                <th>年份</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q3-table-body">
+                <td>股價 (元)</td>
+                <td>40</td>
+                <td>48</td>
+                <td>45.6</td>
+                <td>$P$</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q3-subtext">
+            若該股票在該 3 年間的每年算術平均回報率為 $10\%$，求 2024 年的股價 $P$（元）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans3" placeholder="e.g. 150.75">
+            <span class="unit-text">元 / $</span>
+            <button class="btn-submit" id="btn3" onclick="submitIndividual('3', 'ans3', 'feedback3', 'steps3', 'btn3')">提交</button>
+          </div>
+          <div class="feedback" id="feedback3"></div>
+          <div class="steps-box" id="steps3">
+            <div class="steps-title" id="steps3-title">✍️ 步驟與解答：</div>
+            <div id="steps3-body">
+              1. 2021-22 年回報率：$$\frac{48 - 40}{40} = 20\%$$
+              2. 2022-23 年回報率：$$\frac{45.6 - 48}{48} = -5\%$$
+              3. 設 2023-24 年回報率為 $r_3$，則：
+              $$\frac{20\% + (-5\%) + r_3}{3} = 10\% \implies r_3 = 15\%$$
+              4. 2024 年股價 $P = 45.6 \times (1 + 15\%) = 52.44$ 元。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="question-card" id="card-q4">
+          <div class="question-number">Question 4</div>
+          <div class="question-text" id="q4-text">
+            信和實業在 2020 年至 2023 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q4-table-head">
+                <th>年份</th>
+                <th>2020</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q4-table-body">
+                <td>股價 (元)</td>
+                <td>80</td>
+                <td>92</td>
+                <td>82.8</td>
+                <td>103.5</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q4-subtext">
+            求該股票在該 3 年間的<strong>每年幾何平均回報率</strong>（%）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans4" placeholder="e.g. 15.25">
+            <span class="unit-text">%</span>
+            <button class="btn-submit" id="btn4" onclick="submitIndividual('4', 'ans4', 'feedback4', 'steps4', 'btn4')">提交</button>
+          </div>
+          <div class="feedback" id="feedback4"></div>
+          <div class="steps-box" id="steps4">
+            <div class="steps-title" id="steps4-title">✍️ 步驟與解答：</div>
+            <div id="steps4-body">
+              1. 期初股價 $A_1 = 80$，期末（3 年後）股價 $A_4 = 103.5$。
+              2. 幾何回報率公式：$$R_G = \left(\sqrt[3]{\frac{A_4}{A_1}} - 1\right) \times 100\%$$
+              3. 代入計算：$$\sqrt[3]{\frac{103.5}{80}} = \sqrt[3]{1.29375} \approx 1.089601$$
+              4. $R_G = (1.089601 - 1) \times 100\% \approx 8.96\%$。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="question-card" id="card-q5">
+          <div class="question-number">Question 5</div>
+          <div class="question-text" id="q5-text">
+            某商用物業在 2019 年至 2024 年的年終估值如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q5-table-head">
+                <th>年份</th>
+                <th>2019</th>
+                <th>2020</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q5-table-body">
+                <td>物業市值 (萬元)</td>
+                <td>500</td>
+                <td>540</td>
+                <td>580</td>
+                <td>520</td>
+                <td>600</td>
+                <td>720</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q5-subtext">
+            求該物業在這 5 年間的<strong>每年幾何平均回報率</strong>（%）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans5" placeholder="e.g. 15.25">
+            <span class="unit-text">%</span>
+            <button class="btn-submit" id="btn5" onclick="submitIndividual('5', 'ans5', 'feedback5', 'steps5', 'btn5')">提交</button>
+          </div>
+          <div class="feedback" id="feedback5"></div>
+          <div class="steps-box" id="steps5">
+            <div class="steps-title" id="steps5-title">✍️ 步驟與解答：</div>
+            <div id="steps5-body">
+              1. 期初（2019年）$A_1 = 500$ 萬，5年後（2024年）$A_6 = 720$ 萬。
+              2. 幾何回報率公式：$$R_G = \left(\sqrt[5]{\frac{720}{500}} - 1\right) \times 100\%$$
+              3. 代入計算：$$\sqrt[5]{1.44} \approx 1.075647$$
+              4. $R_G = (1.075647 - 1) \times 100\% \approx 7.56\%$。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="question-card" id="card-q6">
+          <div class="question-number">Question 6</div>
+          <div class="question-text" id="q6-text">
+            宏達國際在 2020 年至 2023 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q6-table-head">
+                <th>年份</th>
+                <th>2020</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q6-table-body">
+                <td>股價 (元)</td>
+                <td>25</td>
+                <td>30</td>
+                <td>36</td>
+                <td>43.2</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q6-subtext">
+            求該股票在這 3 年間的<strong>每年幾何平均回報率</strong>（%）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans6" placeholder="e.g. 15.25">
+            <span class="unit-text">%</span>
+            <button class="btn-submit" id="btn6" onclick="submitIndividual('6', 'ans6', 'feedback6', 'steps6', 'btn6')">提交</button>
+          </div>
+          <div class="feedback" id="feedback6"></div>
+          <div class="steps-box" id="steps6">
+            <div class="steps-title" id="steps6-title">✍️ 步驟與解答：</div>
+            <div id="steps6-body">
+              1. 期初股價 $A_1 = 25$ 元，3 年後期末股價 $A_4 = 43.2$ 元。
+              2. 幾何回報率公式：$$R_G = \left(\sqrt[3]{\frac{43.2}{25}} - 1\right) \times 100\%$$
+              3. 計算：$$\frac{43.2}{25} = 1.728 \implies \sqrt[3]{1.728} = 1.2$$
+              4. $R_G = (1.2 - 1) \times 100\% = 20\%$。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="question-card" id="card-q7">
+          <div class="question-number">Question 7</div>
+          <div class="question-text" id="q7-text">
+            智高網絡在 2021 年至 2024 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q7-table-head">
+                <th>年份</th>
+                <th>2021</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q7-table-body">
+                <td>股價 (元)</td>
+                <td>100</td>
+                <td>120</td>
+                <td>108</td>
+                <td>$x$</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q7-subtext">
+            若該股票在該 3 年間的每年幾何平均回報率為 $10\%$，求 2024 年的股價 $x$（元）。
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans7" placeholder="e.g. 150.75">
+            <span class="unit-text">元 / $</span>
+            <button class="btn-submit" id="btn7" onclick="submitIndividual('7', 'ans7', 'feedback7', 'steps7', 'btn7')">提交</button>
+          </div>
+          <div class="feedback" id="feedback7"></div>
+          <div class="steps-box" id="steps7">
+            <div class="steps-title" id="steps7-title">✍️ 步驟與解答：</div>
+            <div id="steps7-body">
+              1. 幾何回報率：$$\sqrt[3]{\frac{x}{100}} - 1 = 10\% \implies \sqrt[3]{\frac{x}{100}} = 1.1$$
+              2. 兩邊取 3 次方：$$\frac{x}{100} = 1.1^3 = 1.331$$
+              3. 解得：$x = 100 \times 1.331 = 133.1$ 元。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="question-card" id="card-q8">
+          <div class="question-number">Question 8</div>
+          <div class="question-text" id="q8-text">
+            某新能源股票在 2022 年至 2024 年的年終股價如下表所示：
+          </div>
+          <table class="math-table">
+            <thead>
+              <tr id="q8-table-head">
+                <th>年份</th>
+                <th>2022</th>
+                <th>2023</th>
+                <th>2024</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="q8-table-body">
+                <td>股價 (元)</td>
+                <td>80</td>
+                <td>100</td>
+                <td>80</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="question-text" id="q8-subtext">
+            求該股票在這 2 年間的<strong>每年算術平均回報率</strong>比<strong>每年幾何平均回報率</strong>高出多少個百分點（即算術平均回報率減去幾何平均回報率）（%）？
+          </div>
+          <div class="input-row">
+            <input type="text" class="answer-input" id="ans8" placeholder="e.g. 15.25">
+            <span class="unit-text">百分點</span>
+            <button class="btn-submit" id="btn8" onclick="submitIndividual('8', 'ans8', 'feedback8', 'steps8', 'btn8')">提交</button>
+          </div>
+          <div class="feedback" id="feedback8"></div>
+          <div class="steps-box" id="steps8">
+            <div class="steps-title" id="steps8-title">✍️ 步驟與解答：</div>
+            <div id="steps8-body">
+              1. 2022-23 年回報率：$$\frac{100 - 80}{80} = 25\%$$
+              2. 2023-24 年回報率：$$\frac{80 - 100}{100} = -20\%$$
+              3. 算術平均回報率 $R_A = \frac{25 + (-20)}{2} = 2.5\%$。
+              4. 幾何平均回報率 $R_G = \left(\sqrt{\frac{80}{80}} - 1\right) \times 100\% = 0\%$。
+              5. 差額 $= 2.5\% - 0\% = 2.5\%$ (即高出 2.5 個百分點)。
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ==================== STRUCTURAL QUESTIONS ==================== -->
+
+        <!-- Q9 -->
+        <div class="question-card" id="card-q9">
+          <div class="question-number">Question 9 (Structural)</div>
+          <div class="scenario-header" id="q9-scenario">
+            <strong>情境</strong>：志輝打算購買一部標價 $12,000 元的電視機。商戶提供以下兩種付款計劃，設現時市場年利率為 $6\%$（按月結算，即月利率為 $0.5\%$）：<br>
+            • <strong>計劃 A</strong>：即時付款，可享有標價的九五折優惠（即減 5%）。<br>
+            • <strong>計劃 B</strong>：即時付標價的五成（50%），餘款在一個月後付清。
+          </div>
+
+          <!-- Part a -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q9a-title">(a) 計算計劃 A 所需繳付的現金金額（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans9a" placeholder="e.g. 15000">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn9a" onclick="submitIndividual('9a', 'ans9a', 'feedback9a', 'steps9a', 'btn9a')">提交</button>
+            </div>
+            <div class="feedback" id="feedback9a"></div>
+            <div class="steps-box" id="steps9a">
+              <div class="steps-title">✍️ (a) 步驟與解答：</div>
+              <div>實付金額 $= 12000 \times (1 - 5\%) = 12000 \times 0.95 = 11400$ 元。</div>
+            </div>
+          </div>
+
+          <!-- Part b -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q9b-title">(b) 計算計劃 B 的總現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans9b" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn9b" onclick="submitIndividual('9b', 'ans9b', 'feedback9b', 'steps9b', 'btn9b')">提交</button>
+            </div>
+            <div class="feedback" id="feedback9b"></div>
+            <div class="steps-box" id="steps9b">
+              <div class="steps-title">✍️ (b) 步驟與解答：</div>
+              <div>
+                1. 首期即時付款 $= 12000 \times 50\% = 6000$ 元（現在值即為 6000 元）。<br>
+                2. 一個月後餘款為 6000 元，月利率 $r = 0.5\% = 0.005$。<br>
+                3. 一個月後付款現在值 $= \frac{6000}{1 + 0.005} = \frac{6000}{1.005} \approx 5970.15$ 元。<br>
+                4. 總現在值 $= 6000 + 5970.15 = 11970.15$ 元。
+              </div>
+            </div>
+          </div>
+
+          <!-- Part c -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q9c-title">(c) 比較兩項計劃的現在值，哪一個付款計劃對志輝較為優惠？</div>
+            <div class="input-row">
+              <select class="answer-select" id="ans9c">
+                <option value="" selected id="q9c-placeholder">-- 選擇計劃 --</option>
+                <option value="A" id="q9c-optA">計劃 A (Plan A)</option>
+                <option value="B" id="q9c-optB">計劃 B (Plan B)</option>
+              </select>
+              <button class="btn-submit" id="btn9c" onclick="submitIndividual('9c', 'ans9c', 'feedback9c', 'steps9c', 'btn9c')">提交</button>
+            </div>
+            <div class="feedback" id="feedback9c"></div>
+            <div class="steps-box" id="steps9c">
+              <div class="steps-title">✍️ (c) 步驟與解答：</div>
+              <div>
+                計劃 A 的現在值為 11400 元；計劃 B 的總現在值為 11970.15 元。<br>
+                因為 $11400 < 11970.15$，所以<strong>計劃 A 較為優惠（支出較少）</strong>。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="question-card" id="card-q10">
+          <div class="question-number">Question 10 (Structural)</div>
+          <div class="scenario-header" id="q10-scenario">
+            <strong>情境</strong>：高高電腦城售賣一部標價 $18,000 元的手提電腦。設銀行年利率為 $12\%$（按月結算，即月利率為 $1\%$）：<br>
+            • <strong>計劃 I</strong>：現金即時付款，可獲標價九二折（即 8% 折扣）優惠。<br>
+            • <strong>計劃 II</strong>：以標價平均分 3 期繳付，即時付第一期，一個月後付第二期，兩個月後付第三期.
+          </div>
+
+          <!-- Part a -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q10a-title">(a) 計算計劃 I 所需繳付的現金售價（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans10a" placeholder="e.g. 15000">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn10a" onclick="submitIndividual('10a', 'ans10a', 'feedback10a', 'steps10a', 'btn10a')">提交</button>
+            </div>
+            <div class="feedback" id="feedback10a"></div>
+            <div class="steps-box" id="steps10a">
+              <div class="steps-title">✍️ (a) 步驟與解答：</div>
+              <div>現金售價 $= 18000 \times 0.92 = 16560$ 元。</div>
+            </div>
+          </div>
+
+          <!-- Part b -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q10b-title">(b) 先計算計劃 II 每期的供款額，然後求計劃 II 的總現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans10b" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn10b" onclick="submitIndividual('10b', 'ans10b', 'feedback10b', 'steps10b', 'btn10b')">提交</button>
+            </div>
+            <div class="feedback" id="feedback10b"></div>
+            <div class="steps-box" id="steps10b">
+              <div class="steps-title">✍️ (b) 步驟與解答：</div>
+              <div>
+                1. 每期供款 $= \frac{18000}{3} = 6000$ 元。<br>
+                2. 第 1 期（即時）現在值 $= 6000$ 元。<br>
+                3. 第 2 期（1個月後）現在值 $= \frac{6000}{1 + 1\%} = \frac{6000}{1.01} \approx 5940.59$ 元。<br>
+                4. 第 3 期（2個月後）現在值 $= \frac{6000}{1.01^2} \approx 5881.78$ 元。<br>
+                5. 總現在值 $= 6000 + 5940.59 + 5881.78 = 17822.37$ 元。
+              </div>
+            </div>
+          </div>
+
+          <!-- Part c -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q10c-title">(c) 比較兩者現在值，哪一個付款計劃較為便宜？</div>
+            <div class="input-row">
+              <select class="answer-select" id="ans10c">
+                <option value="" selected id="q10c-placeholder">-- 選擇計劃 --</option>
+                <option value="I" id="q10c-optI">計劃 I (Plan I)</option>
+                <option value="II" id="q10c-optII">計劃 II (Plan II)</option>
+              </select>
+              <button class="btn-submit" id="btn10c" onclick="submitIndividual('10c', 'ans10c', 'feedback10c', 'steps10c', 'btn10c')">提交</button>
+            </div>
+            <div class="feedback" id="feedback10c"></div>
+            <div class="steps-box" id="steps10c">
+              <div class="steps-title">✍️ (c) 步驟與解答：</div>
+              <div>
+                計劃 I 的現在值為 16560 元；計劃 II 的總現在值為 17822.37 元。<br>
+                因為 $16560 < 17822.37$，所以<strong>計劃 I 較為便宜</strong>。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="question-card" id="card-q11">
+          <div class="question-number">Question 11 (Structural)</div>
+          <div class="scenario-header" id="q11-scenario">
+            <strong>情境</strong>：美儀在商場週年抽獎中抽中頭獎，可選擇以下其中一個領取方案。設市場年利率為 $4\%$（按年結算）：<br>
+            • <strong>方案 A</strong>：即時領取現金 $38,000 元。<br>
+            • <strong>方案 B</strong>：分 3 期領取，即時領取 $15,000 元，一年後領取 $12,000 元，兩年後領取 $13,000 元。
+          </div>
+
+          <!-- Part a -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q11a-title">(a) 計算方案 B 中，一年後領取的 $12,000 元的現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans11a" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn11a" onclick="submitIndividual('11a', 'ans11a', 'feedback11a', 'steps11a', 'btn11a')">提交</button>
+            </div>
+            <div class="feedback" id="feedback11a"></div>
+            <div class="steps-box" id="steps11a">
+              <div class="steps-title">✍️ (a) 步驟與解答：</div>
+              <div>一年後 12000 元的現在值 $= \frac{12000}{1 + 4\%} = \frac{12000}{1.04} \approx 11538.46$ 元。</div>
+            </div>
+          </div>
+
+          <!-- Part b -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q11b-title">(b) 計算方案 B 全部獎金的總現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans11b" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn11b" onclick="submitIndividual('11b', 'ans11b', 'feedback11b', 'steps11b', 'btn11b')">提交</button>
+            </div>
+            <div class="feedback" id="feedback11b"></div>
+            <div class="steps-box" id="steps11b">
+              <div class="steps-title">✍️ (b) 步驟與解答：</div>
+              <div>
+                1. 即時付款 $= 15000$ 元。<br>
+                2. 一年後 12000 元現在值 $= \frac{12000}{1.04} \approx 11538.46$ 元。<br>
+                3. 兩年後 13000 元現在值 $= \frac{13000}{1.04^2} \approx 12019.23$ 元。<br>
+                4. 總現在值 $= 15000 + 11538.46 + 12019.23 = 38557.69$ 元。
+              </div>
+            </div>
+          </div>
+
+          <!-- Part c -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q11c-title">(c) 哪一個方案對美儀能帶來較大的價值（即總現在值較高）？</div>
+            <div class="input-row">
+              <select class="answer-select" id="ans11c">
+                <option value="" selected id="q11c-placeholder">-- 選擇方案 --</option>
+                <option value="A" id="q11c-optA">方案 A (Scheme A)</option>
+                <option value="B" id="q11c-optB">方案 B (Scheme B)</option>
+              </select>
+              <button class="btn-submit" id="btn11c" onclick="submitIndividual('11c', 'ans11c', 'feedback11c', 'steps11c', 'btn11c')">提交</button>
+            </div>
+            <div class="feedback" id="feedback11c"></div>
+            <div class="steps-box" id="steps11c">
+              <div class="steps-title">✍️ (c) 步驟與解答：</div>
+              <div>
+                方案 A 的現在值為 38000 元；方案 B 的總現在值為 38557.69 元。<br>
+                因為 $38557.69 > 38000$，所以<strong>方案 B 的價值較大（獲得金額的實質價值更高）</strong>。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="question-card" id="card-q12">
+          <div class="question-number">Question 12 (Structural)</div>
+          <div class="scenario-header" id="q12-scenario">
+            <strong>情境</strong>：創科公司完成一項工程，客戶提出以下兩種付款方案。設市場年利率為 $5\%$（按年結算）：<br>
+            • <strong>方案 X</strong>：驗收完畢時即時一次過收取現金 $280,000 元。<br>
+            • <strong>方案 Y</strong>：一年後收取 $150,000 元，兩年後再收取 $160,000 元。
+          </div>
+
+          <!-- Part a -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q12a-title">(a) 計算方案 Y 在一年後收取的 $150,000 元的現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans12a" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn12a" onclick="submitIndividual('12a', 'ans12a', 'feedback12a', 'steps12a', 'btn12a')">提交</button>
+            </div>
+            <div class="feedback" id="feedback12a"></div>
+            <div class="steps-box" id="steps12a">
+              <div class="steps-title">✍️ (a) 步驟與解答：</div>
+              <div>一年後款項現在值 $= \frac{150000}{1 + 5\%} = \frac{150000}{1.05} \approx 142857.14$ 元。</div>
+            </div>
+          </div>
+
+          <!-- Part b -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q12b-title">(b) 計算方案 Y 所有款項的總現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans12b" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn12b" onclick="submitIndividual('12b', 'ans12b', 'feedback12b', 'steps12b', 'btn12b')">提交</button>
+            </div>
+            <div class="feedback" id="feedback12b"></div>
+            <div class="steps-box" id="steps12b">
+              <div class="steps-title">✍️ (b) 步驟與解答：</div>
+              <div>
+                1. 一年後 150000 元現在值 $= \frac{150000}{1.05} \approx 142857.14$ 元。<br>
+                2. 兩年後 160000 元現在值 $= \frac{160000}{1.05^2} \approx 145124.72$ 元。<br>
+                3. 總現在值 $= 142857.14 + 145124.72 = 287981.86$ 元.
+              </div>
+            </div>
+          </div>
+
+          <!-- Part c -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q12c-title">(c) 若創科公司希望獲得較高回報（即收取總現在值較高的款項），應選擇哪一個方案？</div>
+            <div class="input-row">
+              <select class="answer-select" id="ans12c">
+                <option value="" selected id="q12c-placeholder">-- 選擇方案 --</option>
+                <option value="X" id="q12c-optX">方案 X (Scheme X)</option>
+                <option value="Y" id="q12c-optY">方案 Y (Scheme Y)</option>
+              </select>
+              <button class="btn-submit" id="btn12c" onclick="submitIndividual('12c', 'ans12c', 'feedback12c', 'steps12c', 'btn12c')">提交</button>
+            </div>
+            <div class="feedback" id="feedback12c"></div>
+            <div class="steps-box" id="steps12c">
+              <div class="steps-title">✍️ (c) 步驟與解答：</div>
+              <div>
+                方案 X 的現在值為 280000 元；方案 Y 的總現在值為 287981.86 元。<br>
+                因為 $287981.86 > 280000$，所以選擇<strong>方案 Y 能夠收取更高價值的款項</strong>。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="question-card" id="card-q13">
+          <div class="question-number">Question 13 (Structural)</div>
+          <div class="scenario-header" id="q13-scenario">
+            <strong>情境</strong>：活力健身中心推出 2 年高級會籍，標價 $24,000 元。設現時銀行存款年利率為 $6\%$（按半年結算，即每半年利率為 $3\%$）：<br>
+            • <strong>計劃甲</strong>：即時預繳兩年會費，可享有八八折優惠（即減 12%）。<br>
+            • <strong>計劃乙</strong>：按半年分 3 期付款，即時繳付第一期 $8,000 元，半年後繳付第二期 $8,000 元，一年後繳付第三期 $8,000 元。
+          </div>
+
+          <!-- Part a -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q13a-title">(a) 計算計劃甲一次過預繳所需的實付金額（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans13a" placeholder="e.g. 15000">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn13a" onclick="submitIndividual('13a', 'ans13a', 'feedback13a', 'steps13a', 'btn13a')">提交</button>
+            </div>
+            <div class="feedback" id="feedback13a"></div>
+            <div class="steps-box" id="steps13a">
+              <div class="steps-title">✍️ (a) 步驟與解答：</div>
+              <div>預繳金額 $= 24000 \times (1 - 12\%) = 24000 \times 0.88 = 21120$ 元。</div>
+            </div>
+          </div>
+
+          <!-- Part b -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q13b-title">(b) 計算計劃乙在年利率 6%（按半年結算）下的總現在值（元）。</div>
+            <div class="input-row">
+              <input type="text" class="answer-input" id="ans13b" placeholder="e.g. 15000.75">
+              <span class="unit-text">元 / $</span>
+              <button class="btn-submit" id="btn13b" onclick="submitIndividual('13b', 'ans13b', 'feedback13b', 'steps13b', 'btn13b')">提交</button>
+            </div>
+            <div class="feedback" id="feedback13b"></div>
+            <div class="steps-box" id="steps13b">
+              <div class="steps-title">✍️ (b) 步驟與解答：</div>
+              <div>
+                1. 每半年利率 $= \frac{6\%}{2} = 3\% = 0.03$。<br>
+                2. 第 1 期（即時）$= 8000$ 元。<br>
+                3. 第 2 期（半年後，即 1 期）現在值 $= \frac{8000}{1 + 3\%} = \frac{8000}{1.03} \approx 7766.99$ 元。<br>
+                4. 第 3 期（一年後，即 2 期）現在值 $= \frac{8000}{1.03^2} \approx 7540.77$ 元。<br>
+                5. 總現在值 $= 8000 + 7766.99 + 7540.77 = 23307.76$ 元。
+              </div>
+            </div>
+          </div>
+
+          <!-- Part c -->
+          <div class="sub-part">
+            <div class="sub-part-title" id="q13c-title">(c) 比較兩項計劃的現在值，哪一個會籍計劃較為優惠？</div>
+            <div class="input-row">
+              <select class="answer-select" id="ans13c">
+                <option value="" selected id="q13c-placeholder">-- 選擇計劃 --</option>
+                <option value="A" id="q13c-optA">計劃甲 (Plan A)</option>
+                <option value="B" id="q13c-optB">計劃乙 (Plan B)</option>
+              </select>
+              <button class="btn-submit" id="btn13c" onclick="submitIndividual('13c', 'ans13c', 'feedback13c', 'steps13c', 'btn13c')">提交</button>
+            </div>
+            <div class="feedback" id="feedback13c"></div>
+            <div class="steps-box" id="steps13c">
+              <div class="steps-title">✍️ (c) 步驟與解答：</div>
+              <div>
+                計劃甲的實付現在值為 21120 元；計劃乙的總現在值為 23307.76 元。<br>
+                因為 $21120 < 23307.76$，所以<strong>計劃甲較為優惠</strong>。
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BULK FINISH ACTION -->
+      <div class="footer-actions">
+        <button id="finish-btn" class="btn btn-primary" onclick="finishQuiz()" disabled>完成測驗並計算成績 / Complete Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Secure answers dictionary
+  const quizAnswers = {
+    "1": "10",
+    "2": "8.75",
+    "3": "52.44",
+    "4": "8.96",
+    "5": "7.56",
+    "6": "20",
+    "7": "133.1",
+    "8": "2.5",
+    "9a": "11400",
+    "9b": "11970.15",
+    "9c": "A",
+    "10a": "16560",
+    "10b": "17822.37",
+    "10c": "I",
+    "11a": "11538.46",
+    "11b": "38557.69",
+    "11c": "B",
+    "12a": "142857.14",
+    "12b": "287981.86",
+    "12c": "Y",
+    "13a": "21120",
+    "13b": "23307.76",
+    "13c": "A"
+  };
+
+  // Translations dictionary
+  const translations = {
+    zh: {
+      title: "理財計算：投資回報及現在值",
+      subtitle: "算術回報、幾何回報及現在值 互動式練習與測驗",
+      startBtn: "開始挑戰 🚀",
+      progressLabel: "作答進度：",
+      timerLabel: "時間：",
+      finishBtn: "完成測驗並計算成績 📝",
+      q1Text: "某藍籌股票在 2021 年至 2024 年的年終股價如下表所示：",
+      q1Subtext: "求該股票在該 3 年間的<strong>每年算術平均回報率</strong>（%）。",
+      q2Text: "盈豐基金在 2020 年至 2024 年的年終每單位價格如下表所示：",
+      q2Subtext: "求該基金在該 4 年間的<strong>每年算術平均回報率</strong>（%）。",
+      q3Text: "嘉華科技股票在 2021 年至 2024 年的年終股價如下表所示：",
+      q3Subtext: "若該股票在該 3 年間的每年算術平均回報率為 $10\%$，求 2024 年的股價 $P$（元）。",
+      q4Text: "信和實業在 2020 年至 2023 年的年終股價如下表所示：",
+      q4Subtext: "求該股票在該 3 年間的<strong>每年幾何平均回報率</strong>（%）。",
+      q5Text: "某商用物業在 2019 年至 2024 年的年終估值如下表所示：",
+      q5Subtext: "求該物業在這 5 年間的<strong>每年幾何平均回報率</strong>（%）。",
+      q6Text: "宏達國際在 2020 年至 2023 年的年終股價如下表所示：",
+      q6Subtext: "求該股票在這 3 年間的<strong>每年幾何平均回報率</strong>（%）。",
+      q7Text: "智高網絡在 2021 年至 2024 年的年終股價如下表所示：",
+      q7Subtext: "若該股票在該 3 年間的每年幾何平均回報率為 $10\%$，求 2024 年的股價 $x$（元）。",
+      q8Text: "某新能源股票在 2022 年至 2024 年的年終股價如下表所示：",
+      q8Subtext: "求該股票在這 2 年間的<strong>每年算術平均回報率</strong>比<strong>每年幾何平均回報率</strong>高出多少個百分點（即算術平均回報率減去幾何平均回報率）（%）？",
+      q9S: "<strong>情境</strong>：志輝打算購買一部標價 $12,000 元的電視機。商戶提供以下兩種付款計劃，設現時市場年利率為 $6\%$（按月結算，即月利率為 $0.5\%$）：<br>• <strong>計劃 A</strong>：即時付款，可享有標價的九五折優惠（即減 5%）。<br>• <strong>計劃 B</strong>：即時付標價的五成（50%），餘款在一個月後付清。",
+      q9a: "(a) 計算計劃 A 所需繳付的現金金額（元）。",
+      q9b: "(b) 計算計劃 B 的總現在值（元）。",
+      q9c: "(c) 比較兩項計劃的現在值，哪一個付款計劃對志輝較為優惠？",
+      q10S: "<strong>情境</strong>：高高電腦城售賣一部標價 $18,000 元的手提電腦。設銀行年利率為 $12\%$（按月結算，即月利率為 $1\%$）：<br>• <strong>計劃 I</strong>：現金即時付款，可獲標價九二折（即 8% 折扣）優惠。<br>• <strong>計劃 II</strong>：以標價平均分 3 期繳付，即時付第一期，一個月後付第二期，兩個月後付第三期。",
+      q10a: "(a) 計算計劃 I 所需繳付的現金售價（元）。",
+      q10b: "(b) 先計算計劃 II 每期的供款額，然後求計劃 II 的總現在值（元）。",
+      q10c: "(c) 比較兩者現在值，哪一個付款計劃較為便宜？",
+      q11S: "<strong>情境</strong>：美儀在商場週年抽獎中抽中頭獎，可選擇以下其中一個領取方案。設市場年利率為 $4\%$（按年結算）：<br>• <strong>方案 A</strong>：即時領取現金 $38,000 元。<br>• <strong>方案 B</strong>：分 3 期領取，即時領取 $15,000 元，一年後領取 $12,000 元，兩年後領取 $13,000 元。",
+      q11a: "(a) 計算方案 B 中，一年後領取的 $12,000 元的現在值（元）。",
+      q11b: "(b) 計算方案 B 全部獎金的總現在值（元）。",
+      q11c: "(c) 哪一個方案對美儀能帶來較大的價值（即總現在值較高）？",
+      q12S: "<strong>情境</strong>：創科公司完成一項工程，客戶提出以下兩種付款方案。設市場年利率為 $5\%$（按年結算）：<br>• <strong>方案 X</strong>：驗收完畢時即時一次過收取現金 $280,000 元。<br>• <strong>方案 Y</strong>：一年後收取 $150,000 元，兩年後再收取 $160,000 元。",
+      q12a: "(a) 計算方案 Y 在一年後收取的 $150,000 元的現在值（元）。",
+      q12b: "(b) 計算方案 Y 所有款項的總現在值（元）。",
+      q12c: "(c) 若創科公司希望獲得較高回報，應選擇哪一個方案？",
+      q13S: "<strong>情境</strong>：活力健身中心推出 2 年高級會籍，標價 $24,000 元。設現時銀行存款年利率為 $6\%$（按半年結算，即每半年利率為 $3\%$）：<br>• <strong>計劃甲</strong>：即時預繳兩年會費，可享有八八折優惠（即減 12%）。<br>• <strong>計劃乙</strong>：按半年分 3 期付款，即時繳付第一期 $8,000 元，半年後繳付第二期 $8,000 元，一年後繳付第三期 $8,000 元。",
+      q13a: "(a) 計算計劃甲一次過預繳所需的實付金額（元）。",
+      q13b: "(b) 計算計劃乙在年利率 6%（按半年結算）下的總現在值（元）。",
+      q13c: "(c) 比較兩項計劃的現在值，哪一個會籍計劃較為優惠？",
+      btnSubmit: "提交",
+      feedbackCorrect: "🎉 正確！ (Correct)",
+      feedbackIncorrect: "❌ 錯誤 (Incorrect)",
+      promptEmpty: "請先回答，方能提交！",
+      thYear: "年份", thValStock: "股價 (元)", thValFund: "價格 (元)", thValProp: "物業市值 (萬元)"
+    },
+    en: {
+      title: "Financial Math: Returns & Present Value",
+      subtitle: "Arithmetic & Geometric Return, and Present Value Interactive Quiz & Exercises",
+      startBtn: "Start the Quiz 🚀",
+      progressLabel: "Progress: ",
+      timerLabel: "Time: ",
+      finishBtn: "Complete Quiz & Calculate Score 📝",
+      q1Text: "The year-end stock prices of a blue-chip stock from 2021 to 2024 are shown below:",
+      q1Subtext: "Find the <strong>annual arithmetic rate of return</strong> (%) of the stock over the 3-year period.",
+      q2Text: "The year-end per-unit prices of EF Fund from 2020 to 2024 are shown below:",
+      q2Subtext: "Find the <strong>annual arithmetic rate of return</strong> (%) of the fund over the 4-year period.",
+      q3Text: "The year-end stock prices of Kawah Tech from 2021 to 2024 are shown below:",
+      q3Subtext: "If the annual arithmetic return over the 3 years is $10\%$, find the stock price $P$ ($) in 2024.",
+      q4Text: "The year-end stock prices of Sino Industrial from 2020 to 2023 are shown below:",
+      q4Subtext: "Find the <strong>annual geometric rate of return</strong> (%) of the stock over the 3-year period.",
+      q5Text: "The year-end valuation of a commercial property from 2019 to 2024 is shown below:",
+      q5Subtext: "Find the <strong>annual geometric rate of return</strong> (%) of the property over this 5-year period.",
+      q6Text: "The year-end stock prices of Grand International from 2020 to 2023 are shown below:",
+      q6Subtext: "Find the <strong>annual geometric rate of return</strong> (%) of the stock over the 3-year period.",
+      q7Text: "The year-end stock prices of Giga Networks from 2021 to 2024 are shown below:",
+      q7Subtext: "If the annual geometric return over the 3 years is $10\%$, find the stock price $x$ ($) in 2024.",
+      q8Text: "The year-end stock prices of a new-energy stock from 2022 to 2024 are shown below:",
+      q8Subtext: "Find the difference in percentage points between the <strong>annual arithmetic return</strong> and <strong>annual geometric return</strong> over the 2-year period (Arithmetic Return minus Geometric Return) (%).",
+      q9S: "<strong>Scenario</strong>: Chi Fai intends to purchase a television priced at $12,000. Two options are offered. Suppose the market interest rate is $6\%$ p.a. compounded monthly (monthly interest rate $= 0.5\%$):<br>• <strong>Plan A</strong>: Cash payment with a 5% discount.<br>• <strong>Plan B</strong>: Interest-free installment: pay 50% immediately and settle the balance in 1 month.",
+      q9a: "(a) Calculate the cash price ($) needed for Plan A.",
+      q9b: "(b) Calculate the total present value ($) of Plan B.",
+      q9c: "(c) Comparing the present values, which plan is more favorable to Chi Fai?",
+      q10S: "<strong>Scenario</strong>: A computer center sells a laptop priced at $18,000. Suppose the bank interest rate is $12\%$ p.a. compounded monthly (monthly interest rate $= 1\%$):<br>• <strong>Plan I</strong>: Cash payment with an 8% discount.<br>• <strong>Plan II</strong>: 3 equal monthly installments, paying the 1st installment immediately, 2nd installment in 1 month, and 3rd in 2 months.",
+      q10a: "(a) Calculate the cash price ($) needed for Plan I.",
+      q10b: "(b) Find the monthly payment for Plan II first, then calculate the total present value ($) of Plan II.",
+      q10c: "(c) Comparing both present values, which plan is cheaper?",
+      q11S: "<strong>Scenario</strong>: May Yee won the grand prize in a shopping mall lucky draw and can choose one of the following payout schemes. Assume the annual interest rate is $4\%$ (compounded annually):<br>• <strong>Scheme A</strong>: Cash payout of $38,000 immediately.<br>• <strong>Scheme B</strong>: 3 annual payouts: receive $15,000 immediately, $12,000 in 1 year, and $13,000 in 2 years.",
+      q11a: "(a) Calculate the present value ($) of the $12,000 received in 1 year in Scheme B.",
+      q11b: "(b) Calculate the total present value ($) of all payouts under Scheme B.",
+      q11c: "(c) Which scheme brings a greater total present value to May Yee?",
+      q12S: "<strong>Scenario</strong>: An engineering firm completed a project, and the client offered two payment options. Suppose the annual market interest rate is $5\%$ (compounded annually):<br>• <strong>Scheme X</strong>: Cash payment of $280,000 immediately upon completion.<br>• <strong>Scheme Y</strong>: Receive $150,000 in 1 year, and another $160,000 in 2 years.",
+      q12a: "(a) Calculate the present value ($) of the $150,000 received in 1 year in Scheme Y.",
+      q12b: "(b) Calculate the total present value ($) of all payments under Scheme Y.",
+      q12c: "(c) If the firm wishes to receive a higher overall value, which scheme should be chosen?",
+      q13S: "<strong>Scenario</strong>: A fitness center launches a 2-year VIP membership with a list price of $24,000. Assume the bank deposit interest rate is $6\%$ p.a. compounded semi-annually (semi-annual interest rate $= 3\%$):<br>• <strong>Plan A</strong>: Prepaid lump sum immediately with a 12% discount.<br>• <strong>Plan B</strong>: 3 semi-annual installments: pay $8,000 immediately, $8,000 in 6 months, and $8,000 in 12 months.",
+      q13a: "(a) Calculate the actual lump sum ($) required for Plan A.",
+      q13b: "(b) Calculate the total present value ($) of Plan B under the 6% compounded semi-annually rate.",
+      q13c: "(c) Comparing both present values, which membership plan is more favorable?",
+      btnSubmit: "Submit",
+      feedbackCorrect: "🎉 Correct!",
+      feedbackIncorrect: "❌ Incorrect",
+      promptEmpty: "Please enter or select an answer before submitting!",
+      thYear: "Year", thValStock: "Stock Price ($)", thValFund: "Price ($)", thValProp: "Valuation ($10k)"
+    }
+  };
+
+  let currentLang = "zh"; // Default selection is Traditional Chinese
+  let isQuizMode = true;
+  let secondsElapsed = 0;
+  let timerInterval = null;
+  let questionsAnswered = new Set();
+  const totalScorablePoints = 23; // 8 shorts + 5 structural * 3 parts
+  let userScores = {};
+
+  // Initialize and load default setup
+  window.onload = function() {
+    switchLanguage();
+  };
+
+  function switchLanguage() {
+    const langSelect = document.getElementById("lang-select");
+    currentLang = langSelect.value;
+    const dict = translations[currentLang];
+
+    // Main header texts
+    document.getElementById("main-title").innerText = dict.title;
+    document.getElementById("main-subtitle").innerText = dict.subtitle;
+    document.getElementById("start-btn").innerText = currentLang === "zh" ? "開始挑戰 🚀 / Start" : "Start Quiz 🚀";
+    document.getElementById("mode-label").innerText = currentLang === "zh" ? "選擇模式：" : "Select Mode:";
+    document.getElementById("opt-quiz").innerText = currentLang === "zh" ? "測驗模式 (Quiz Mode)" : "Quiz Mode (Bulk)";
+    document.getElementById("opt-exercise").innerText = currentLang === "zh" ? "練習模式 (Exercise Mode)" : "Exercise Mode (Individual)";
+    document.getElementById("label-progress").innerText = currentLang === "zh" ? "作答進度：" : "Progress:";
+    document.getElementById("label-timer").innerText = currentLang === "zh" ? "時間：" : "Time:";
+    document.getElementById("finish-btn").innerText = currentLang === "zh" ? "完成測驗並計算成績" : "Complete Quiz & Get Grade";
+
+    // Update headers in tables
+    updateTableHeaders();
+
+    // Update questions text
+    document.getElementById("q1-text").innerText = dict.q1Text;
+    document.getElementById("q1-subtext").innerHTML = dict.q1Subtext;
+    document.getElementById("q2-text").innerText = dict.q2Text;
+    document.getElementById("q2-subtext").innerHTML = dict.q2Subtext;
+    document.getElementById("q3-text").innerText = dict.q3Text;
+    document.getElementById("q3-subtext").innerHTML = dict.q3Subtext;
+    document.getElementById("q4-text").innerText = dict.q4Text;
+    document.getElementById("q4-subtext").innerHTML = dict.q4Subtext;
+    document.getElementById("q5-text").innerText = dict.q5Text;
+    document.getElementById("q5-subtext").innerHTML = dict.q5Subtext;
+    document.getElementById("q6-text").innerText = dict.q6Text;
+    document.getElementById("q6-subtext").innerHTML = dict.q6Subtext;
+    document.getElementById("q7-text").innerText = dict.q7Text;
+    document.getElementById("q7-subtext").innerHTML = dict.q7Subtext;
+    document.getElementById("q8-text").innerText = dict.q8Text;
+    document.getElementById("q8-subtext").innerHTML = dict.q8Subtext;
+
+    // Structural Scenarios & parts
+    document.getElementById("q9-scenario").innerHTML = dict.q9S;
+    document.getElementById("q9a-title").innerText = dict.q9a;
+    document.getElementById("q9b-title").innerText = dict.q9b;
+    document.getElementById("q9c-title").innerText = dict.q9c;
+    document.getElementById("q9c-placeholder").innerText = currentLang === "zh" ? "-- 選擇計劃 --" : "-- Select Plan --";
+    document.getElementById("q9c-optA").innerText = currentLang === "zh" ? "計劃 A (Plan A)" : "Plan A";
+    document.getElementById("q9c-optB").innerText = currentLang === "zh" ? "計劃 B (Plan B)" : "Plan B";
+
+    document.getElementById("q10-scenario").innerHTML = dict.q10S;
+    document.getElementById("q10a-title").innerText = dict.q10a;
+    document.getElementById("q10b-title").innerText = dict.q10b;
+    document.getElementById("q10c-title").innerText = dict.q10c;
+    document.getElementById("q10c-placeholder").innerText = currentLang === "zh" ? "-- 選擇計劃 --" : "-- Select Plan --";
+    document.getElementById("q10c-optI").innerText = currentLang === "zh" ? "計劃 I (Plan I)" : "Plan I";
+    document.getElementById("q10c-optII").innerText = currentLang === "zh" ? "計劃 II (Plan II)" : "Plan II";
+
+    document.getElementById("q11-scenario").innerHTML = dict.q11S;
+    document.getElementById("q11a-title").innerText = dict.q11a;
+    document.getElementById("q11b-title").innerText = dict.q11b;
+    document.getElementById("q11c-title").innerText = dict.q11c;
+    document.getElementById("q11c-placeholder").innerText = currentLang === "zh" ? "-- 選擇方案 --" : "-- Select Scheme --";
+    document.getElementById("q11c-optA").innerText = currentLang === "zh" ? "方案 A (Scheme A)" : "Scheme A";
+    document.getElementById("q11c-optB").innerText = currentLang === "zh" ? "方案 B (Scheme B)" : "Scheme B";
+
+    document.getElementById("q12-scenario").innerHTML = dict.q12S;
+    document.getElementById("q12a-title").innerText = dict.q12a;
+    document.getElementById("q12b-title").innerText = dict.q12b;
+    document.getElementById("q12c-title").innerText = dict.q12c;
+    document.getElementById("q12c-placeholder").innerText = currentLang === "zh" ? "-- 選擇方案 --" : "-- Select Scheme --";
+    document.getElementById("q12c-optX").innerText = currentLang === "zh" ? "方案 X (Scheme X)" : "Scheme X";
+    document.getElementById("q12c-optY").innerText = currentLang === "zh" ? "方案 Y (Scheme Y)" : "Scheme Y";
+
+    document.getElementById("q13-scenario").innerHTML = dict.q13S;
+    document.getElementById("q13a-title").innerText = dict.q13a;
+    document.getElementById("q13b-title").innerText = dict.q13b;
+    document.getElementById("q13c-title").innerText = dict.q13c;
+    document.getElementById("q13c-placeholder").innerText = currentLang === "zh" ? "-- 選擇計劃 --" : "-- Select Plan --";
+    document.getElementById("q13c-optA").innerText = currentLang === "zh" ? "計劃甲 (Plan A)" : "Plan A (Prepaid)";
+    document.getElementById("q13c-optB").innerText = currentLang === "zh" ? "計劃乙 (Plan B)" : "Plan B (Installment)";
+
+    // Update submit button labels based on current state
+    const submitBtns = document.querySelectorAll(".btn-submit");
+    submitBtns.forEach(btn => {
+      btn.innerText = dict.btnSubmit;
+    });
+
+    // Re-render KaTeX
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+    }
+  }
+
+  function updateTableHeaders() {
+    const dict = translations[currentLang];
+    const thYear = dict.thYear;
+
+    document.getElementById("q1-table-head").innerHTML = `<th>${thYear}</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q1-table-body").cells[0].innerText = dict.thValStock;
+
+    document.getElementById("q2-table-head").innerHTML = `<th>${thYear}</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q2-table-body").cells[0].innerText = dict.thValFund;
+
+    document.getElementById("q3-table-head").innerHTML = `<th>${thYear}</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q3-table-body").cells[0].innerText = dict.thValStock;
+
+    document.getElementById("q4-table-head").innerHTML = `<th>${thYear}</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th>`;
+    document.getElementById("q4-table-body").cells[0].innerText = dict.thValStock;
+
+    document.getElementById("q5-table-head").innerHTML = `<th>${thYear}</th><th>2019</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q5-table-body").cells[0].innerText = dict.thValProp;
+
+    document.getElementById("q6-table-head").innerHTML = `<th>${thYear}</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th>`;
+    document.getElementById("q6-table-body").cells[0].innerText = dict.thValStock;
+
+    document.getElementById("q7-table-head").innerHTML = `<th>${thYear}</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q7-table-body").cells[0].innerText = dict.thValStock;
+
+    document.getElementById("q8-table-head").innerHTML = `<th>${thYear}</th><th>2022</th><th>2023</th><th>2024</th>`;
+    document.getElementById("q8-table-body").cells[0].innerText = dict.thValStock;
+  }
+
+  function startQuiz() {
+    isQuizMode = document.getElementById("mode-select").value === "quiz";
+    
+    // Lock start selectors and display the quiz
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz-screen").style.display = "block";
+
+    // Set initial display of submit buttons based on mode
+    const submitBtns = document.querySelectorAll(".btn-submit");
+    submitBtns.forEach(btn => {
+      btn.style.display = isQuizMode ? "none" : "inline-flex";
+    });
+
+    // Reset parameters
+    secondsElapsed = 0;
+    questionsAnswered.clear();
+    userScores = {};
+    document.getElementById("progress-text").innerText = `0 / ${totalScorablePoints}`;
+    document.getElementById("timer-display").innerText = "0s";
+    
+    // Enable inputs and remove styling classes
+    enableAllInputs();
+
+    // Start timer
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      document.getElementById("timer-display").innerText = `${secondsElapsed}s`;
+    }, 1000);
+  }
+
+  function enableAllInputs() {
+    const inputs = document.querySelectorAll(".answer-input, .answer-select");
+    inputs.forEach(el => {
+      el.value = "";
+      el.disabled = false;
+    });
+
+    const submitBtns = document.querySelectorAll(".btn-submit");
+    submitBtns.forEach(btn => {
+      btn.disabled = false;
+    });
+
+    const feedbacks = document.querySelectorAll(".feedback");
+    feedbacks.forEach(f => {
+      f.innerText = "";
+      f.className = "feedback";
+    });
+
+    const steps = document.querySelectorAll(".steps-box");
+    steps.forEach(st => {
+      st.style.display = "none";
+    });
+
+    document.getElementById("finish-btn").disabled = true;
+    document.getElementById("score-banner").style.display = "none";
+  }
+
+  // Handle inputs changes dynamically to calculate answered progress
+  document.addEventListener("input", updateProgress);
+  document.addEventListener("change", updateProgress);
+
+  function updateProgress() {
+    const activeAnswers = getCurrentlyAnsweredIds();
+    document.getElementById("progress-text").innerText = `${activeAnswers.length} / ${totalScorablePoints}`;
+    
+    // Enable final finish button once all items are completed
+    if (activeAnswers.length === totalScorablePoints) {
+      document.getElementById("finish-btn").disabled = false;
+    } else {
+      document.getElementById("finish-btn").disabled = true;
+    }
+  }
+
+  function getCurrentlyAnsweredIds() {
+    const ids = Object.keys(quizAnswers);
+    let answered = [];
+    ids.forEach(id => {
+      const inputEl = document.getElementById(`ans${id}`);
+      if (inputEl && inputEl.value.trim() !== "") {
+        answered.push(id);
+      }
+    });
+    return answered;
+  }
+
+  // Exercise Mode: Individual Submission
+  function submitIndividual(id, inputId, feedbackId, stepsId, btnId) {
+    const inputEl = document.getElementById(inputId);
+    const val = inputEl.value.trim();
+    if (val === "") {
+      alert(translations[currentLang].promptEmpty);
+      return;
+    }
+
+    // Lock immediate controls
+    inputEl.disabled = true;
+    document.getElementById(btnId).disabled = true;
+
+    // Verify answer
+    const feedbackEl = document.getElementById(feedbackId);
+    const stepsEl = document.getElementById(stepsId);
+    const isCorrect = checkAnswer(id, val);
+
+    if (isCorrect) {
+      feedbackEl.innerText = translations[currentLang].feedbackCorrect;
+      feedbackEl.className = "feedback correct";
+      userScores[id] = 1;
+    } else {
+      feedbackEl.innerText = translations[currentLang].feedbackIncorrect;
+      feedbackEl.className = "feedback incorrect";
+      userScores[id] = 0;
+    }
+
+    stepsEl.style.display = "block";
+    questionsAnswered.add(id);
+
+    // If fully answered, trigger overall completion
+    const activeAnswerCount = getCurrentlyAnsweredIds().length;
+    if (activeAnswerCount === totalScorablePoints) {
+      document.getElementById("finish-btn").disabled = false;
+    }
+  }
+
+  // Internal scoring evaluator
+  function checkAnswer(id, inputVal) {
+    const correctVal = quizAnswers[id].toLowerCase();
+    const cleanInput = inputVal.trim().toLowerCase();
+
+    // Standard numbers validation
+    if (!isNaN(correctVal)) {
+      return parseFloat(cleanInput) === parseFloat(correctVal);
+    }
+    // Option letters validation (Case-insensitive)
+    return cleanInput === correctVal;
+  }
+
+  // Final submission action (Works for both Quiz and Exercise Mode)
+  function finishQuiz() {
+    clearInterval(timerInterval);
+
+    let earnedPoints = 0;
+    const ids = Object.keys(quizAnswers);
+
+    ids.forEach(id => {
+      const inputEl = document.getElementById(`ans${id}`);
+      const feedbackEl = document.getElementById(`feedback${id}`);
+      const stepsEl = document.getElementById(`steps${id}`);
+      const userVal = inputEl.value.trim();
+
+      // Lock everything
+      inputEl.disabled = true;
+      const individualBtn = document.getElementById(`btn${id}`);
+      if (individualBtn) individualBtn.disabled = true;
+
+      const isCorrect = checkAnswer(id, userVal);
+      if (isCorrect) {
+        earnedPoints++;
+        userScores[id] = 1;
+        feedbackEl.innerText = translations[currentLang].feedbackCorrect;
+        feedbackEl.className = "feedback correct";
+      } else {
+        userScores[id] = 0;
+        feedbackEl.innerText = translations[currentLang].feedbackIncorrect;
+        feedbackEl.className = "feedback incorrect";
+      }
+
+      // Display solutions
+      stepsEl.style.display = "block";
+    });
+
+    // Score calculations and rating presentation
+    const pct = Math.round((earnedPoints / totalScorablePoints) * 100);
+    const scoreBanner = document.getElementById("score-banner");
+    scoreBanner.style.display = "block";
+
+    let ratingZh = "";
+    let ratingEn = "";
+    let colorClass = "";
+
+    if (pct === 100) {
+      ratingZh = "優秀";
+      ratingEn = "Good";
+      colorClass = "grade-good";
+      scoreBanner.style.backgroundColor = "#dcfce7";
+      scoreBanner.style.color = "#15803d";
+      scoreBanner.style.borderColor = "#bbf7d0";
+    } else if (pct >= 75) {
+      ratingZh = "很好";
+      ratingEn = "Nice";
+      colorClass = "grade-nice";
+      scoreBanner.style.backgroundColor = "#e0f2fe";
+      scoreBanner.style.color = "#0369a1";
+      scoreBanner.style.borderColor = "#bae6fd";
+    } else if (pct >= 40) {
+      ratingZh = "一般";
+      ratingEn = "OK";
+      colorClass = "grade-ok";
+      scoreBanner.style.backgroundColor = "#fef9c3";
+      scoreBanner.style.color = "#a16207";
+      scoreBanner.style.borderColor = "#fef08a";
+    } else {
+      ratingZh = "再試一次";
+      ratingEn = "Try Again";
+      colorClass = "grade-tryagain";
+      scoreBanner.style.backgroundColor = "#fee2e2";
+      scoreBanner.style.color = "#b91c1c";
+      scoreBanner.style.borderColor = "#fecaca";
+    }
+
+    const currentRating = currentLang === "zh" ? ratingZh : ratingEn;
+    const finalPercentLabel = currentLang === "zh" ? `得分率：${pct}%` : `Score: ${pct}%`;
+    const finalRawLabel = currentLang === "zh" ? `答對題數：${earnedPoints} / ${totalScorablePoints}` : `Correct: ${earnedPoints} / ${totalScorablePoints}`;
+    const timeSpentLabel = currentLang === "zh" ? `用時：${secondsElapsed} 秒` : `Time spent: ${secondsElapsed} seconds`;
+
+    scoreBanner.innerHTML = `
+      <div style="font-size: 1.5rem; margin-bottom: 8px;">${currentRating} (${pct}%)</div>
+      <div style="font-size: 1rem; font-weight: normal; margin-bottom: 12px;">
+        ${finalRawLabel} | ${timeSpentLabel}
+      </div>
+      <button class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9rem;" onclick="restartQuiz()">
+        ${currentLang === "zh" ? "重新挑戰 🔄" : "Restart Quiz 🔄"}
+      </button>
+    `;
+
+    // Disable finish button to prevent duplicate scoring
+    document.getElementById("finish-btn").disabled = true;
+
+    // Scroll to top to let students review their performance bracket immediately
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Complete reset logic to return back to Page 1 Start Screen
+  function restartQuiz() {
+    if (timerInterval) clearInterval(timerInterval);
+    secondsElapsed = 0;
+    questionsAnswered.clear();
+    userScores = {};
+
+    document.getElementById("score-banner").style.display = "none";
+    document.getElementById("quiz-screen").style.display = "none";
+    document.getElementById("start-screen").style.display = "block";
+  }
+</script>
+
+</body>
+</html>
